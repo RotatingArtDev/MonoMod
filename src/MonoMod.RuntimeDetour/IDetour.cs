@@ -33,6 +33,12 @@ namespace MonoMod.RuntimeDetour
         /// Undoes this hook if it was applied.
         /// </summary>
         void Undo();
+
+#if NET10_0_OR_GREATER
+        // Everest's LegacyDetour reflects this property on IDetour and reads it on Hook.
+        // Forward to IHook without adding a public contract for ILHook or NativeHook.
+        internal IDetourTrampoline NextTrampoline => ((IHook)this).NextTrampoline;
+#endif
     }
 
     // note: IDetourBase is perhaps poorly named. Its used as the base for passing information into the detour manager.

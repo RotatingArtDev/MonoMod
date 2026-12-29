@@ -18,6 +18,22 @@ namespace MonoMod.UnitTest
         {
         }
 
+#if NET10_0_OR_GREATER
+        [Fact]
+        public void EverestLegacyDetourResolvesHookTrampoline()
+        {
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            using var hook = new Hook(
+                typeof(TestObject).GetMethod("TestStaticMethod", BindingFlags.Static | BindingFlags.Public),
+                typeof(HookTest).GetMethod("TestStaticMethod_A", BindingFlags.Static | BindingFlags.NonPublic),
+                applyByDefault: false);
+            var assembly = typeof(Hook).Assembly;
+            var next = assembly.GetType("MonoMod.RuntimeDetour.IDetour").GetProperty("NextTrampoline", flags);
+            var method = assembly.GetType("MonoMod.RuntimeDetour.IDetourTrampoline").GetProperty("TrampolineMethod", flags);
+            Assert.IsAssignableFrom<MethodBase>(method.GetValue(next.GetValue(hook)));
+        }
+#endif
+
         [Fact]
         public void TestHooks()
         {
