@@ -1,4 +1,5 @@
-﻿using System;
+﻿using MonoMod.Utils;
+using System;
 using System.Runtime.InteropServices;
 
 namespace MonoMod.Core.Interop
@@ -42,7 +43,10 @@ namespace MonoMod.Core.Interop
         [DllImport(LibC, CallingConvention = CallingConvention.Cdecl, EntryPoint = "__errno_location")]
         public static extern unsafe int* __errno_location();
 
-        public static unsafe int Errno => *__errno_location();
+        [DllImport(LibC, CallingConvention = CallingConvention.Cdecl, EntryPoint = "__errno")]
+        private static extern unsafe int* AndroidErrno();
+
+        public static unsafe int Errno => PlatformDetection.OS == OSKind.Android ? *AndroidErrno() : *__errno_location();
 
         static Unix()
         {
@@ -127,6 +131,7 @@ namespace MonoMod.Core.Interop
             SemValueMax,
             SigQueueMax,
             TimerMax,
+            AndroidPageSize = 0x27, // Bionic _SC_PAGESIZE
         }
     }
 }

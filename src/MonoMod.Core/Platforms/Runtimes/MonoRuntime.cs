@@ -211,6 +211,7 @@ namespace MonoMod.Core.Platforms.Runtimes
             typeof(DynamicMethod).GetMethod("CreateDynMethod", BindingFlags.NonPublic | BindingFlags.Instance)!;
 
         private static readonly FieldInfo _DynamicMethod_mhandle =
+            typeof(DynamicMethod).GetField("_mhandle", BindingFlags.NonPublic | BindingFlags.Instance) ??
             typeof(DynamicMethod).GetField("mhandle", BindingFlags.NonPublic | BindingFlags.Instance)!;
 
         public RuntimeMethodHandle GetMethodHandle(MethodBase method)
@@ -352,10 +353,19 @@ namespace MonoMod.Core.Platforms.Runtimes
             return handle.GetFunctionPointer();
         }
 
-        public void Compile(MethodBase method)
+        public unsafe void Compile(MethodBase method)
         {
+            var handle = GetMethodHandle(method);
+            if (PlatformDetection.OS == OSKind.Android)
+            {
+                // Android Mono's MonoMethod (mono/metadata/class-internals.h): the flags
+                // after the 8-byte header and klass, signature, name include skip_visibility.
+                var flags = (ushort*)((byte*)handle.Value + 8 + 3 * IntPtr.Size);
+                *flags |= 1 << 13;
+            }
+
             // GetFunctionPointer forces the method to be compiled on Mono
-            _ = GetMethodHandle(method).GetFunctionPointer();
+            _ = handle.GetFunctionPointer();
         }
     }
 }

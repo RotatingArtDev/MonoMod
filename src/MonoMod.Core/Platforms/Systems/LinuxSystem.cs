@@ -12,7 +12,7 @@ namespace MonoMod.Core.Platforms.Systems
 {
     internal sealed class LinuxSystem : ISystem, IInitialize<IArchitecture>
     {
-        public OSKind Target => OSKind.Linux;
+        public OSKind Target => PlatformDetection.OS;
 
         public SystemFeature Features => SystemFeature.RWXPages | SystemFeature.RXPages;
 
@@ -42,7 +42,7 @@ namespace MonoMod.Core.Platforms.Systems
 
         public LinuxSystem()
         {
-            PageSize = (nint)Unix.Sysconf(Unix.SysconfName.PageSize);
+            PageSize = (nint)Unix.Sysconf(Target == OSKind.Android ? Unix.SysconfName.AndroidPageSize : Unix.SysconfName.PageSize);
             allocator = new MmapPagedMemoryAllocator(PageSize);
 
             switch (PlatformDetection.Architecture)
@@ -386,7 +386,9 @@ namespace MonoMod.Core.Platforms.Systems
         private PosixExceptionHelper? lazyNativeExceptionHelper;
         public INativeExceptionHelper? NativeExceptionHelper => lazyNativeExceptionHelper ??= CreateNativeExceptionHelper();
 
-        private static ReadOnlySpan<byte> NEHTempl => "/tmp/mm-exhelper.so.XXXXXX"u8;
+        private ReadOnlySpan<byte> NEHTempl => Target == OSKind.Android
+            ? System.Text.Encoding.UTF8.GetBytes(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "mm-exhelper.so.XXXXXX"))
+            : "/tmp/mm-exhelper.so.XXXXXX"u8;
 
         private sealed class LinuxNativeLibDrop : PosixNativeLibraryDrop
         {
@@ -418,10 +420,11 @@ namespace MonoMod.Core.Platforms.Systems
         {
             Helpers.Assert(arch is not null);
 
+            var platform = Target == OSKind.Android ? "android" : "linux";
             var soname = arch.Target switch
             {
-                ArchitectureKind.x86_64 => "exhelper_linux_x86_64.so",
-                ArchitectureKind.Arm64 => "exhelper_linux_arm64.so",
+                ArchitectureKind.x86_64 => $"exhelper_{platform}_x86_64.so",
+                ArchitectureKind.Arm64 => $"exhelper_{platform}_arm64.so",
                 _ => throw new NotImplementedException($"No exception helper for current arch")
             };
 

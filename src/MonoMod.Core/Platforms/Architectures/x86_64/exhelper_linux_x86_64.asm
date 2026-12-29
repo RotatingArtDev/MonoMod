@@ -18,7 +18,7 @@
 SHR_IMPFN(pthread_key_create)
 SHR_IMPFN(pthread_setspecific)
 SHR_IMPFN(pthread_getspecific)
-SHR_IMPFN(malloc)
+SHR_IMPFN(calloc)
 SHR_IMPFN(free)
 
 %macro SHR_EXTRA_TEXT 0
@@ -48,7 +48,8 @@ eh_get_exception_ptr:
     ; null, we should set up a frame for safety and malloc() and set it
 
     mov rdi, 8 ; sizeof(void*)
-    call SHR_EXTFN(malloc)
+    mov esi, 1
+    call SHR_EXTFN(calloc)
     svreg rax
     mov rdi, [tlskey]
     mov rsi, rax
@@ -88,5 +89,5 @@ _eh_init_tlskey:
 section .bss
 tlskey: resq 1 ; pthread_key_t is a 32-bit integer, usually, but lets reserve more just in case
 
-section .init_array
+section .init_array write alloc
 dq _eh_init_tlskey

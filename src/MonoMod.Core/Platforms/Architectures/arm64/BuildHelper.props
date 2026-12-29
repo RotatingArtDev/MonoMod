@@ -4,6 +4,7 @@
   <!-- Since they don't require custom tooling builds, this is fairly reasonable. -->
 
   <ItemGroup>
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)exhelper_android_arm64.so" LogicalName="exhelper_android_arm64.so" />
     <Arm64HelperOS Include="linux" Ext="so" Item="Arm64HelperLinux" TargetTriple="aarch64-linux-none"
         ExtraOpts="-shared -Wl,--eh-frame-hdr,-z,now,-z,noexecstack,-z,norelro,--build-id=none -nodefaultlibs -nostdlib" />
     <Arm64HelperOS Include="macos" Ext="dylib" Item="Arm64HelperMacOS" TargetTriple="aarch64-macos"

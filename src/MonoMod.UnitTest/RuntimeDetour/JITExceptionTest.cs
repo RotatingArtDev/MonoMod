@@ -21,6 +21,8 @@ namespace MonoMod.UnitTest
 
             // make sure that the JIT hook is installed, if applicable
             Assert.NotNull(PlatformTriple.Current);
+            if (PlatformDetection.OS == OSKind.Android && PlatformDetection.Runtime == RuntimeKind.CoreCLR)
+                Assert.NotNull(PlatformTriple.Current.System.NativeExceptionHelper);
 
 
             using var dmd = new DynamicMethodDefinition(nameof(TestJitExceptions), typeof(void), ArrayEx.Empty<Type?>());

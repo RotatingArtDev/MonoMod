@@ -141,7 +141,7 @@ namespace MonoMod.Utils
 
             }
             else if (os == OSKind.Linux &&
-                Directory.Exists("/data") && File.Exists("/system/build.prop")
+                (File.Exists("/system/bin/linker64") || (Directory.Exists("/data") && File.Exists("/system/build.prop")))
             )
             {
                 os = OSKind.Android;

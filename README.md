@@ -1,3 +1,32 @@
+# MonoMod for .NET for Android
+
+This is the version of MonoMod used by RotatingArtLauncher
+# CoreCLR
+
+Android arm64 and x86_64 use the Linux platform implementation with Bionic and
+NDK-built exception helpers. Set `TMPDIR` to the app's private cache directory
+before starting CoreCLR. The helper is loaded from there and unlinked.
+
+The Android helpers are embedded in MonoMod.Core. To rebuild them on Linux, set
+`ANDROID_NDK_HOME`, install NASM and run `src/MonoMod.Core/Platforms/Architectures/build-android.sh`.
+With the iced submodule initialized, build the launcher libraries with
+`dotnet build src/MonoMod.RuntimeDetour -c Release -f net10.0 -p:DoNotAddSuffix=true`.
+
+# MonoVM
+
+If you are on MonoVM, please do the following:</br>
+Add the following lines to your `.csproj` file
+```xml
+</PropertyGroup>
+  <UseInterpreter>False</UseInterpreter>
+<PropertyGroup>
+```
+
+Put this line into your initialization
+```csharp
+System.Environment.SetEnvironmentVariable("MONOMOD_DMDType", "dm");
+```
+
 # MonoMod
 <!-- #links -->
 <a href="https://discord.gg/jm7GCZB"><img align="right" alt="MonoMod Discord" src="https://discordapp.com/api/guilds/295566538981769216/embed.png?style=banner2" /></a>
